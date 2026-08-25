@@ -1,15 +1,22 @@
 [project]
 name = "comfyui-framethrower"
-description = "Search the FrameThrower film-still library from inside ComfyUI. Outputs the frame, its scene description, its credit line, and optional depth / DW pose / lineart."
-version = "0.9.4"
+description = "Search the FrameThrower film-still library from inside ComfyUI. Outputs the frame, its scene description, its credit line, and optional depth / pose / lineart — all three computed locally."
+version = "0.9.5"
 license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.9"
-# torch, numpy and pillow all ship with ComfyUI — listing them invites a
-# resolver into an environment that is already correct. fal-client is optional
-# and only needed for image_in; the node prints why when it is missing.
+# torch, numpy, pillow and transformers all ship with ComfyUI — listing them
+# invites a resolver into an environment that is already correct. Nothing here
+# reaches for fal any more: depth, pose and lineart are local.
 dependencies = []
-classifiers = ["License :: OSI Approved :: MIT License"]
+# The OS classifier is not decoration: comfy-cli reads it into the registry's
+# `supported_os`, and an empty one leaves the listing unable to say the node
+# runs anywhere. Nothing here is platform-specific — it is Python plus what
+# ComfyUI already ships.
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
 
 [project.urls]
 Repository = "https://github.com/framethrower-ai/comfyui-framethrower"

@@ -15,6 +15,12 @@ git clone https://github.com/framethrower-ai/comfyui-framethrower
 
 Restart. The node is under **Add Node → FrameThrower → Reference Node**.
 
+### Start from the annotated workflow
+
+Rather than wiring it up yourself: **Workflow → Browse Templates → comfyui-framethrower → getting-started**. It ships with the node, so there is nothing to download — a laid-out graph with the four control images and both text outputs already connected, and a note beside each group explaining what it does, what the controls do, and where credits come from.
+
+Or take the file directly: [`example_workflows/getting-started.json`](example_workflows/getting-started.json) — drag it onto the canvas.
+
 Needs ComfyUI 0.3.30 or newer. **No pip install step and no API keys for anything but your FrameThrower account** — everything it imports already ships with ComfyUI, and depth, pose and lineart all run on your own machine.
 
 ## Connect
@@ -56,7 +62,7 @@ Pictures first, text last: the four `IMAGE` sockets are what most graphs wire, a
 
 **To see the two text outputs, wire them into the node called `Preview as Text`** (its internal id is `PreviewAny`, so search the menu for the display name, not that). `Save Text` writes them to a file instead.
 
-A Primitive string node looks like the right target and is not: it *makes* text rather than showing it, so its `value` is a widget with no input socket and the wire cannot be made at all. `workflows/reference-basic.json` has all of this connected already — load it rather than rebuilding it.
+A Primitive string node looks like the right target and is not: it *makes* text rather than showing it, so its `value` is a widget with no input socket and the wire cannot be made at all. `example_workflows/getting-started.json` has all of this connected already — load it rather than rebuilding it, from Browse Templates or the file itself.
 
 **The last three run only if you wire them.** There is no toggle: the node reads the executing graph and runs a processor when something downstream is reading that socket. Unwired, a socket outputs a single black pixel rather than nothing — Comfy has no null on an `IMAGE` socket, and one black pixel fails loudly instead of silently passing the wrong picture downstream.
 

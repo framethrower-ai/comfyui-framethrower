@@ -75,7 +75,43 @@ def config():
 
 
 class FrameThrowerError(RuntimeError):
-    pass
+    """`code` and `buy_credits` ride along so a failure the user can fix
+    survives the trip to the node's UI as something clickable. Without them the
+    grid can only print a sentence and leave someone to find the billing page
+    on their own — which is what "Out of credits" used to do."""
+
+    def __init__(self, message, code=None, buy_credits=None):
+        super().__init__(message)
+        self.code = code
+        self.buy_credits = buy_credits
+
+
+def _http_error(exc, base, body):
+    """Turn an HTTPError into a FrameThrowerError, keeping what the server said.
+
+    v1 answers a 402 with the two numbers that decide how much to buy — what
+    the call cost and what is left — plus the URL to buy at. Replacing that
+    with a fixed "Out of credits" string threw all three away.
+    """
+    try:
+        detail = json.loads(body)
+    except Exception:
+        detail = {}
+    msg = (detail.get("error") if isinstance(detail, dict) else None) or body
+
+    if exc.code == 401:
+        return FrameThrowerError("Token rejected. Sign in again.", code="unauthorized")
+    if exc.code == 402:
+        url = (isinstance(detail, dict) and detail.get("buy_credits")) or f"{base}/settings?tab=billing"
+        # The URL is in the message as well as the field: at queue time this
+        # lands in ComfyUI's error toast, where nothing is clickable and a
+        # printed address is the only way out.
+        return FrameThrowerError(
+            f"{msg} Top up at {url}",
+            code="insufficient_credits",
+            buy_credits=url,
+        )
+    return FrameThrowerError(msg)
 
 
 def _post(path, payload, token=None, base=None, timeout=60):
@@ -103,16 +139,7 @@ def _post(path, payload, token=None, base=None, timeout=60):
         with urllib.request.urlopen(req, timeout=timeout) as res:
             return json.loads(res.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", "replace")[:400]
-        try:
-            msg = json.loads(body).get("error") or body
-        except Exception:
-            msg = body
-        if exc.code == 401:
-            msg = "Token rejected. Sign in again."
-        if exc.code == 402:
-            msg = "Out of credits. Top up at framethrower.ai → Settings → Billing."
-        raise FrameThrowerError(f"{msg}") from exc
+        raise _http_error(exc, base, exc.read().decode("utf-8", "replace")[:400]) from exc
     except urllib.error.URLError as exc:
         raise FrameThrowerError(f"Could not reach {base}: {exc.reason}") from exc
 
@@ -139,18 +166,9 @@ def _get(path, token=None, base=None, timeout=60):
         with urllib.request.urlopen(req, timeout=timeout) as res:
             return json.loads(res.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", "replace")[:400]
-        try:
-            msg = json.loads(body).get("error") or body
-        except Exception:
-            msg = body
-        if exc.code == 401:
-            msg = "Token rejected. Sign in again."
-        if exc.code == 402:
-            msg = "Out of credits. Top up at framethrower.ai → Settings → Billing."
         if exc.code == 404:
-            msg = "No such film."
-        raise FrameThrowerError(msg) from exc
+            raise FrameThrowerError("No such film.") from exc
+        raise _http_error(exc, base, exc.read().decode("utf-8", "replace")[:400]) from exc
     except urllib.error.URLError as exc:
         raise FrameThrowerError(f"Could not reach {base}: {exc.reason}") from exc
 
@@ -384,6 +402,16 @@ try:
 
     _routes = _PromptServer.instance.routes
 
+    def _err(exc, status=502):
+        """One error shape for the node's UI. `code` and `buy_credits` are what
+        let the grid draw a button instead of a dead sentence."""
+        payload = {"error": str(exc)}
+        if getattr(exc, "code", None):
+            payload["code"] = exc.code
+        if getattr(exc, "buy_credits", None):
+            payload["buy_credits"] = exc.buy_credits
+        return _web.json_response(payload, status=status)
+
     @_routes.post("/framethrower/search")
     async def _route_search(request):
         try:
@@ -418,7 +446,7 @@ try:
                 "enhancedQuery": meta.get("enhancedQuery"),
             })
         except FrameThrowerError as exc:
-            return _web.json_response({"error": str(exc)}, status=502)
+            return _err(exc)
         except Exception as exc:  # noqa: BLE001 - surface anything to the node UI
             return _web.json_response({"error": f"{type(exc).__name__}: {exc}"}, status=500)
 
@@ -440,7 +468,7 @@ try:
             rows, meta = film_frames(slug, page=body.get("page", 1),
                                      per_page=body.get("per_page", MAX_LIMIT))
         except FrameThrowerError as exc:
-            return _web.json_response({"error": str(exc)}, status=502)
+            return _err(exc)
         return _web.json_response({
             "results": rows,
             "page": meta.get("page", 1),
@@ -602,7 +630,12 @@ try:
         try:
             _post("/api/v1/search", {"query": "test", "limit": 1}, token=token)
         except FrameThrowerError as exc:
-            return _web.json_response({"error": str(exc)}, status=401)
+            # The check search costs 2 credits, so an empty balance failed it and
+            # the token was rejected as bad — locking someone out of the very
+            # panel that tells them to top up. A 402 only reaches an account
+            # that authenticated, which is the whole question here.
+            if getattr(exc, "code", None) != "insufficient_credits":
+                return _web.json_response({"error": str(exc)}, status=401)
 
         saved = _save_token(token)
         if saved is not True:

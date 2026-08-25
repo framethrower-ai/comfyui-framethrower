@@ -1,0 +1,704 @@
+{
+  "revision": 0,
+  "last_node_id": 102,
+  "last_link_id": 103,
+  "nodes": [
+    {
+      "id": 86,
+      "type": "PreviewImage",
+      "pos": [
+        1900,
+        650
+      ],
+      "size": [
+        520,
+        300
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 90
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "lineart — line drawing"
+    },
+    {
+      "id": 82,
+      "type": "PreviewImage",
+      "pos": [
+        1340,
+        290
+      ],
+      "size": [
+        520,
+        300
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 86
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "image — the frame itself"
+    },
+    {
+      "id": 84,
+      "type": "PreviewImage",
+      "pos": [
+        1900,
+        290
+      ],
+      "size": [
+        520,
+        300
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 88
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "depth — depth map"
+    },
+    {
+      "id": 94,
+      "type": "PreviewImage",
+      "pos": [
+        1340,
+        650
+      ],
+      "size": [
+        520,
+        300
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 100
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "pose — OpenPose skeleton"
+    },
+    {
+      "id": 89,
+      "type": "PreviewAny",
+      "pos": [
+        1340,
+        1150
+      ],
+      "size": [
+        520,
+        130
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 94
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "prompt (text) — scene description"
+    },
+    {
+      "id": 90,
+      "type": "PreviewAny",
+      "pos": [
+        1900,
+        1150
+      ],
+      "size": [
+        520,
+        130
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "source",
+          "name": "source",
+          "type": "*",
+          "link": 95
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "credit (text) — film · year · director"
+    },
+    {
+      "id": 97,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        20,
+        560
+      ],
+      "size": [
+        440,
+        280
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "value",
+          "name": "value",
+          "type": "STRING",
+          "widget": {
+            "name": "value"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "STRING",
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            103
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "mad max car chase"
+      ],
+      "widgets_values_named": {
+        "value": "mad max car chase"
+      },
+      "title": "①  Your prompt — edit this"
+    },
+    {
+      "id": 72,
+      "type": "FrameThrowerReference",
+      "pos": [
+        560,
+        80
+      ],
+      "size": [
+        680,
+        700
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "query_in",
+          "name": "query_in",
+          "shape": 7,
+          "type": "STRING",
+          "link": 103
+        },
+        {
+          "localized_name": "query",
+          "name": "query",
+          "type": "STRING",
+          "widget": {
+            "name": "query"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "mode",
+          "name": "mode",
+          "type": "COMBO",
+          "widget": {
+            "name": "mode"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "index",
+          "name": "index",
+          "type": "INT",
+          "widget": {
+            "name": "index"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "pinned",
+          "name": "pinned",
+          "type": "STRING",
+          "widget": {
+            "name": "pinned"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "filters",
+          "name": "filters",
+          "type": "STRING",
+          "widget": {
+            "name": "filters"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "smart",
+          "name": "smart",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "smart"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "auto",
+          "name": "auto",
+          "type": "STRING",
+          "widget": {
+            "name": "auto"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "lineart_strength",
+          "name": "lineart_strength",
+          "type": "STRING",
+          "widget": {
+            "name": "lineart_strength"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            86
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "depth",
+          "type": "IMAGE",
+          "links": [
+            88
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "pose",
+          "type": "IMAGE",
+          "links": [
+            100
+          ],
+          "slot_index": 2
+        },
+        {
+          "name": "lineart",
+          "type": "IMAGE",
+          "links": [
+            90
+          ],
+          "slot_index": 3
+        },
+        {
+          "name": "prompt (text)",
+          "type": "STRING",
+          "links": [
+            94
+          ],
+          "slot_index": 4
+        },
+        {
+          "name": "credit (text)",
+          "type": "STRING",
+          "links": [
+            95
+          ],
+          "slot_index": 5
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FrameThrowerReference",
+        "ftFilters": {}
+      },
+      "widgets_values": [
+        "mad max car chase",
+        "hybrid",
+        0,
+        "",
+        "",
+        true,
+        "",
+        "",
+        ""
+      ],
+      "widgets_values_named": {
+        "query": "mad max car chase",
+        "mode": "hybrid",
+        "index": 0,
+        "pinned": "",
+        "filters": "",
+        "smart": true,
+        "auto": "",
+        "lineart_strength": "",
+        "ft_body": ""
+      },
+      "title": "②  FrameThrower Reference — the film library"
+    },
+    {
+      "id": 98,
+      "type": "MarkdownNote",
+      "pos": [
+        20,
+        -800
+      ],
+      "size": [
+        1220,
+        700
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "color": "#223",
+      "bgcolor": "#335",
+      "inputs": [],
+      "outputs": [],
+      "title": "Note",
+      "properties": {},
+      "widgets_values": [
+        "# FrameThrower Reference — starter workflow\n\nSearch a library of film frames from inside ComfyUI. Pick one and it comes out as a picture, as **depth / pose / lineart** for ControlNet, and as **text**.\n\n**The flow, left to right:** ① type a prompt → ② the node searches, you click a frame → ③ four images out → ④ two text outputs.\n\n## Setting it up — once, about two minutes\n\n**1 · Install the node.** In ComfyUI Manager → Custom Nodes Manager, search **FrameThrower**, hit Install, restart ComfyUI. Or by hand: `git clone https://github.com/framethrower-ai/comfyui-framethrower` into `ComfyUI/custom_nodes/`.\n\n**2 · Make an account** — [framethrower.ai/register](https://framethrower.ai/register). Free, no card, and new accounts start with credits already on them.\n\n**3 · Connect the node.** Until it is connected the node shows a sign-in panel where the grid would be, with two ways in:\n- **Sign in with browser** — opens [framethrower.ai/settings?tab=api](https://framethrower.ai/settings?tab=api), where you create a token and paste it back into the node.\n- **Use a pairing code** — the node shows a code; type it in at [framethrower.ai/link](https://framethrower.ai/link). This is the one to use if ComfyUI is running on a remote GPU.\n\nComfyUI stores the token itself. It is **not** written into this file, so sharing the workflow shares no credentials — whoever opens it signs in as themselves.\n\n**4 · Use it.** Type a prompt in ①; the grid fills as you type, no queueing needed. Click a frame to pin it, then **Queue Prompt**.\n\n## Credits\n\nA search costs **2 credits**, an image or colour search **10**. **Depth, pose and lineart run on your own machine and cost nothing.** $1 = 1,000 credits and they never expire.\n\nBalance and top-ups: [framethrower.ai/settings?tab=billing](https://framethrower.ai/settings?tab=billing)\n\nThe Preview nodes on the right are only there to show you what each socket gives you — replace them with your own ControlNet and sampler nodes."
+      ]
+    },
+    {
+      "id": 99,
+      "type": "MarkdownNote",
+      "pos": [
+        20,
+        80
+      ],
+      "size": [
+        440,
+        420
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "color": "#432",
+      "bgcolor": "#653",
+      "inputs": [],
+      "outputs": [],
+      "title": "Note",
+      "properties": {},
+      "widgets_values": [
+        "## ① Prompt\n\nPlain English — describe the shot.\n*\"mad max car chase\"*, *\"neon rain at night\"*.\n\nThis is an ordinary string node wired into the reference node's **query_in** socket, so anything that outputs STRING can drive the search: a prompt you already wrote, a text file, an LLM node.\n\n**It is live.** The grid follows this wire as you type; nothing needs queueing to search.\n\n**Rough wording is fine.** The spark icon in the node — the enhancer — rewrites a loose prompt into a fuller one before searching, and the node's status line tells you what it actually searched. Turn it off there if you want your exact words.\n\nWould rather type straight into the node? Delete the wire and use its own **query** box."
+      ]
+    },
+    {
+      "id": 100,
+      "type": "MarkdownNote",
+      "pos": [
+        560,
+        850
+      ],
+      "size": [
+        680,
+        560
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "color": "#432",
+      "bgcolor": "#653",
+      "inputs": [],
+      "outputs": [],
+      "title": "Note",
+      "properties": {},
+      "widgets_values": [
+        "## ② How this node works\n\n**Searching is live.** Type and the grid refreshes about half a second after you stop. **Queueing is what makes pictures** — the grid only chooses a frame; *Queue Prompt* is what fills the previews on the right.\n\n**The frames in the grid are thumbnails.** What leaves the sockets is the full-size frame, not what you are looking at.\n\n### The row along the bottom — six controls\n1. **Funnel** — filter by shot, angle, time of day, lighting, era, focus, lens, style.\n2. **Spark — smart search.** The enhancer: rewrites a rough query into a fuller one. Off = your exact words.\n3. **Zoom** — thumbnail size in the grid.\n4. **Lineart detail** — appears only while the lineart socket is wired. 0.5–8.0, 3 is the default. Detail, not brightness.\n5. **Refresh** — run the same search again.\n6. **×** — clear the results, and the way back out of a film library you opened.\n\n### On each frame\n- **Eye** — find frames that *look* like this one. It replaces the results and reaches across the whole library, not just this search.\n- **Books badge** — open every frame from that film. Close it with the **×** in the bottom row.\n- **Click** a frame to pin it. **Drag** one onto the canvas to get a plain Load Image.\n\n### The widgets\n- **query** — ignored while `query_in` is wired. **mode** — `hybrid` (picture + words) or `description` (the written descriptions only).\n- **index** — which result to use when nothing is pinned; 0 = first.\n- **pinned** / **filters** / **auto** — written by the node's own UI. Don't type into these.\n- **smart** is the spark toggle, **lineart_strength** is the slider — both are here so a queued run searches exactly what the grid showed."
+      ]
+    },
+    {
+      "id": 101,
+      "type": "MarkdownNote",
+      "pos": [
+        1340,
+        80
+      ],
+      "size": [
+        1080,
+        140
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "color": "#432",
+      "bgcolor": "#653",
+      "inputs": [],
+      "outputs": [],
+      "title": "Note",
+      "properties": {},
+      "widgets_values": [
+        "## ③ Control images — wire these into ControlNet\n\n**A preprocessor only runs while its socket is wired.** Unplug what you don't need and it costs nothing.\n\n- **image** — the frame itself. Into VAE Encode / IPAdapter / Save Image, or straight to img2img.\n- **depth** — Depth-Anything-V2-Small, local. Into a **depth** ControlNet.\n- **pose** — ViTPose drawn in OpenPose layout, local. Into an **openpose** ControlNet. Comes out empty when nobody is in the frame.\n- **lineart** — into a **lineart** ControlNet. Amount of detail is set by `lineart_strength` on the node."
+      ]
+    },
+    {
+      "id": 102,
+      "type": "MarkdownNote",
+      "pos": [
+        1340,
+        1350
+      ],
+      "size": [
+        1080,
+        160
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "color": "#432",
+      "bgcolor": "#653",
+      "inputs": [],
+      "outputs": [],
+      "title": "Note",
+      "properties": {},
+      "widgets_values": [
+        "## ④ Text outputs\n\n- **prompt (text)** — the frame's scene description, written by a vision model. Plain text, **not conditioning**: wire it into **CLIP Text Encode** to use it as a prompt, on its own or appended to yours.\n- **credit (text)** — title, year, director. Into **Save Text** so the attribution travels beside whatever you make.\n\nBoth are displayed here with **Preview Any** (\"Preview as Text\"). Note: a *Text* node makes text, it does not show it."
+      ]
+    }
+  ],
+  "links": [
+    [
+      86,
+      72,
+      0,
+      82,
+      0,
+      "IMAGE"
+    ],
+    [
+      88,
+      72,
+      1,
+      84,
+      0,
+      "IMAGE"
+    ],
+    [
+      90,
+      72,
+      3,
+      86,
+      0,
+      "IMAGE"
+    ],
+    [
+      94,
+      72,
+      4,
+      89,
+      0,
+      "STRING"
+    ],
+    [
+      95,
+      72,
+      5,
+      90,
+      0,
+      "STRING"
+    ],
+    [
+      100,
+      72,
+      2,
+      94,
+      0,
+      "IMAGE"
+    ],
+    [
+      103,
+      97,
+      0,
+      72,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "★  START HERE — what this workflow is",
+      "bounding": [
+        0,
+        -880,
+        1260,
+        800
+      ],
+      "color": "#446e6e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "①  PROMPT — what you're looking for",
+      "bounding": [
+        0,
+        0,
+        480,
+        900
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "②  SEARCH & PICK THE FRAME",
+      "bounding": [
+        540,
+        0,
+        720,
+        1450
+      ],
+      "color": "#b06634",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "③  CONTROL IMAGES → ControlNet",
+      "bounding": [
+        1320,
+        0,
+        1120,
+        1010
+      ],
+      "color": "#8A8",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "④  TEXT OUT — prompt & credit",
+      "bounding": [
+        1320,
+        1070,
+        1120,
+        480
+      ],
+      "color": "#b58b2a",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.4,
+      "offset": [
+        160,
+        1000
+      ]
+    }
+  },
+  "version": 0.4
+}

@@ -286,18 +286,22 @@ def _local_pose(img):
         for op_i, coco_i in enumerate(_COCO_TO_OP):
             if coco_i is None:                      # the neck, from the shoulders
                 if sc[5] >= _KP_MIN and sc[6] >= _KP_MIN:
-                    pts.append(((kp[5] + kp[6]) / 2.0)); ok.append(True)
+                    pts.append(((kp[5] + kp[6]) / 2.0))
+                    ok.append(True)
                 else:
-                    pts.append(np.zeros(2)); ok.append(False)
+                    pts.append(np.zeros(2))
+                    ok.append(False)
             else:
-                pts.append(kp[coco_i]); ok.append(bool(sc[coco_i] >= _KP_MIN))
+                pts.append(kp[coco_i])
+                ok.append(bool(sc[coco_i] >= _KP_MIN))
 
         # Limbs as filled ellipses along the bone rather than plain lines: that
         # is what OpenPose renders and what the ControlNets were trained on.
         for i, (a, b) in enumerate(_LIMBS):
             if not (ok[a] and ok[b]):
                 continue
-            ax, ay = pts[a]; bx, by = pts[b]
+            ax, ay = pts[a]
+            bx, by = pts[b]
             mx, my = (ax + bx) / 2.0, (ay + by) / 2.0
             length = float(np.hypot(ax - bx, ay - by))
             angle = float(np.degrees(np.arctan2(ay - by, ax - bx)))

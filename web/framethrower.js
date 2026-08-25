@@ -50,6 +50,15 @@ const MIN_FRONTEND = "1.16.0";
 // page by offset; v1 stops ranking past 500, which is where the grid ends.
 const PAGE_SIZE = 50;
 
+// How many frames a row holds before anyone touches the size slider. A count
+// rather than a pixel width, because the node is resizable: 84px meant six
+// across at one width and four at another, so the default depended on how wide
+// the node happened to be. Six is wide enough to read a composition and narrow
+// enough to compare a screenful.
+const DEFAULT_COLS = 6;
+const GRID_GAP = 2;      // keep in step with .ft-grid's `gap`
+const SCROLL_PAD = 6;    // .ft-scroll padding, both sides
+
 /** One /status request per page load, shared by every node on the canvas. */
 let statusPromise = null;
 
@@ -438,6 +447,11 @@ const CSS = `
 .ft-msg { display:flex; align-items:center; justify-content:center; height:100%; min-height:60px;
   padding:14px; text-align:center; font-size:10.5px; color:var(--ft-dim); line-height:1.5; }
 .ft-msg.err { color:var(--error-text,#f87171); }
+/* An error with a fix attached stacks: the sentence, then the way out of it. */
+.ft-msg.err:has(.ft-topup) { flex-direction:column; gap:9px; }
+.ft-msg .ft-topup { padding:5px 12px; border:none; border-radius:3px; background:var(--ft-on);
+  color:var(--p-primary-contrast-color,#fff); font:inherit; font-size:11px; cursor:pointer; }
+.ft-msg .ft-topup:hover { filter:brightness(1.1); }
 
 /* the connect panel, shown in place of results until there is a token */
 .ft-conn { display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -532,6 +546,19 @@ const ICON = {
 const esc = (s) =>
     String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+/** An Error that keeps the machine-readable half of a failure.
+ *
+ * `new Error(data.error)` reduced every failure to a sentence, which is fine
+ * for "could not reach the server" and useless for running out of credits —
+ * the one failure the person reading it can actually fix, and the one the API
+ * hands us a URL for. */
+function apiError(data, res, fallback) {
+    const err = new Error(data.error || fallback || `Request failed (${res.status})`);
+    err.code = data.code || null;
+    err.topUp = data.buy_credits || null;
+    return err;
+}
+
 function injectCss() {
     if (document.getElementById("ft-node-css")) return;
     const el = document.createElement("style");
@@ -548,7 +575,7 @@ class ReferenceBody {
         this.rows = [];
         this.pinnedId = null;
         this.loading = false;
-        this.error = null;
+        this.error = this.errorTopUp = null;
         this.progress = 0;
         this.lastKey = "";
         this.timer = null;
@@ -616,10 +643,30 @@ class ReferenceBody {
         return Object.keys(this.filters).length;
     }
 
+    /** Record a failure, keeping the way out of it.
+     *
+     *  Running out of credits is the one error here that is not a fault: the
+     *  account works, the search was valid, there is simply nothing left to
+     *  spend. It deserves a button, not a sentence. */
+    fail(e) {
+        this.error = e.message;
+        this.errorTopUp = e.code === "insufficient_credits" ? e.topUp : null;
+    }
+
     /** Thumbnail size, kept in node properties so it saves with the workflow —
      *  it is a view preference, not an input, and has no business in a socket. */
     get thumb() {
-        return Number(this.node.properties?.ftThumb) || 84;
+        return Number(this.node.properties?.ftThumb) || this.fitThumb();
+    }
+
+    /** The cell width that lands `cols` frames on a row at the node's current
+     *  width. auto-fill divides by the *minimum* width, so the number handed to
+     *  minmax() has to be a shade under the exact fit or the last column wraps. */
+    fitThumb(cols = DEFAULT_COLS) {
+        const el = this.root?.querySelector(".ft-scroll");
+        const w = el ? el.clientWidth - SCROLL_PAD : 0;
+        if (w <= 0) return 84;    // not measured yet — first paint only
+        return Math.max(56, Math.floor((w + GRID_GAP) / cols - GRID_GAP));
     }
     set thumb(px) {
         this.node.properties = this.node.properties || {};
@@ -839,7 +886,7 @@ class ReferenceBody {
             body: JSON.stringify(body),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || `Search failed (${res.status})`);
+        if (!res.ok) throw apiError(data, res, `Search failed (${res.status})`);
         return data;
     }
 
@@ -862,7 +909,7 @@ class ReferenceBody {
         } else {
             this.lastKey = key;
             this.loading = true;
-            this.error = null;
+            this.error = this.errorTopUp = null;
             this.done = false;
             this.tick(searchMs);
         }
@@ -898,7 +945,7 @@ class ReferenceBody {
             if (data.exhausted) this.done = true;
         } catch (e) {
             if (append) this.done = true;   // don't hammer a failing endpoint
-            else this.error = e.message;
+            else this.fail(e);
         } finally {
             if (!append) rememberSearchMs(performance.now() - startedAt);
             this.loading = false;
@@ -936,7 +983,7 @@ class ReferenceBody {
         if (!row?.slug) return;
         if (append) { this.more = true; } else {
             this.loading = true;
-            this.error = null;
+            this.error = this.errorTopUp = null;
             this.done = false;
             this.filmPage = 1;
             this.filmOf = { slug: row.slug, title: row.filmTitle, year: row.year };
@@ -959,7 +1006,7 @@ class ReferenceBody {
                 }),
             });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || `Could not load that film (${res.status})`);
+            if (!res.ok) throw apiError(data, res, `Could not load that film (${res.status})`);
             const rows = data.results || [];
             if (append) {
                 this.filmPage = data.page || this.filmPage + 1;
@@ -975,7 +1022,7 @@ class ReferenceBody {
             if ((data.page || 1) >= (data.totalPages || 1)) this.done = true;
         } catch (e) {
             if (append) this.done = true;
-            else this.error = e.message;
+            else this.fail(e);
         } finally {
             this.loading = false;
             this.more = false;
@@ -987,7 +1034,7 @@ class ReferenceBody {
 
     async searchLike(row) {
         this.loading = true;
-        this.error = null;
+        this.error = this.errorTopUp = null;
         this.done = true;              // image search returns one page
         this.likeOf = row;
         this.lastKey = `like::${row.id}`;
@@ -997,7 +1044,7 @@ class ReferenceBody {
             const data = await this.post({ imageUrl: row.fullSrc || row.src });
             this.rows = data.results || [];
         } catch (e) {
-            this.error = e.message;
+            this.fail(e);
         } finally {
             this.loading = false;
             clearInterval(this.timer);
@@ -1035,7 +1082,7 @@ class ReferenceBody {
         this.rows = [];
         this.pinnedId = null;
         this.filmOf = null;
-        this.error = null;
+        this.error = this.errorTopUp = null;
         this.lastKey = "";
         this.set("pinned", "");
         this.render();
@@ -1086,7 +1133,14 @@ class ReferenceBody {
 
     body() {
         if (this.status_ && !this.status_.configured) return this.connectPanel();
-        if (this.error) return `<div class="ft-msg err">${esc(this.error)}</div>`;
+        if (this.error) {
+            // Out of credits is the one failure with an action attached, so it
+            // gets the same treatment as the sign-in panel: a button, in the
+            // node, where the person already is.
+            return `<div class="ft-msg err">${esc(this.error)}${this.errorTopUp
+                ? `<button class="ft-go ft-topup" data-act="topup">Top up credits</button>`
+                : ""}</div>`;
+        }
         if (this.loading && !this.rows.length) return `<div class="ft-msg">Searching…</div>`;
         if (!this.rows.length) {
             return `<div class="ft-msg">${this.driven
@@ -1291,7 +1345,13 @@ class ReferenceBody {
         // step would rebuild every <img> and make the grid flash while dragging.
         const size = this.root.querySelector(".ft-size");
         if (size) {
-            this.root.style.setProperty("--ft-thumb", `${this.thumb}px`);
+            // Read after the body is in the DOM: an unset preference measures
+            // the grid to land DEFAULT_COLS per row, and that measurement is
+            // only possible once .ft-scroll exists. The slider is moved to
+            // match, so its handle never disagrees with what is on screen.
+            const px = this.thumb;
+            this.root.style.setProperty("--ft-thumb", `${px}px`);
+            size.value = String(px);
             size.oninput = () => { this.thumb = Number(size.value); };
         }
 
@@ -1371,6 +1431,8 @@ class ReferenceBody {
                     this.set("filters", "");
                     this.lastKey = "";
                     this.search();
+                } else if (act === "topup") {
+                    window.open(this.errorTopUp, "_blank", "noopener");
                 } else if (act === "browser") {
                     window.open((this.status_?.connectUrl || "https://framethrower.ai/settings?tab=api") + "&for=comfyui", "_blank", "noopener");
                     // Straight to the paste step: the token is created in that
