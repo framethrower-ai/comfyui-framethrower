@@ -264,10 +264,10 @@
         "Node name for S&R": "PrimitiveStringMultiline"
       },
       "widgets_values": [
-        "mad max car chase"
+        "kung fu dojo"
       ],
       "widgets_values_named": {
-        "value": "mad max car chase"
+        "value": "kung fu dojo"
       },
       "title": "①  Your prompt — edit this"
     },
@@ -421,7 +421,7 @@
         "ftFilters": {}
       },
       "widgets_values": [
-        "mad max car chase",
+        "kung fu dojo",
         "hybrid",
         0,
         "",
@@ -432,7 +432,7 @@
         ""
       ],
       "widgets_values_named": {
-        "query": "mad max car chase",
+        "query": "kung fu dojo",
         "mode": "hybrid",
         "index": 0,
         "pinned": "",
@@ -453,7 +453,7 @@
       ],
       "size": [
         1220,
-        700
+        780
       ],
       "flags": {},
       "order": 8,
@@ -465,7 +465,7 @@
       "title": "Note",
       "properties": {},
       "widgets_values": [
-        "# FrameThrower Reference — starter workflow\n\nSearch a library of film frames from inside ComfyUI. Pick one and it comes out as a picture, as **depth / pose / lineart** for ControlNet, and as **text**.\n\n**The flow, left to right:** ① type a prompt → ② the node searches, you click a frame → ③ four images out → ④ two text outputs.\n\n## Setting it up — once, about two minutes\n\n**1 · Install the node.** In ComfyUI Manager → Custom Nodes Manager, search **FrameThrower**, hit Install, restart ComfyUI. Or by hand: `git clone https://github.com/framethrower-ai/comfyui-framethrower` into `ComfyUI/custom_nodes/`.\n\n**2 · Make an account** — [framethrower.ai/register](https://framethrower.ai/register). Free, no card, and new accounts start with credits already on them.\n\n**3 · Connect the node.** Until it is connected the node shows a sign-in panel where the grid would be, with two ways in:\n- **Sign in with browser** — opens [framethrower.ai/settings?tab=api](https://framethrower.ai/settings?tab=api), where you create a token and paste it back into the node.\n- **Use a pairing code** — the node shows a code; type it in at [framethrower.ai/link](https://framethrower.ai/link). This is the one to use if ComfyUI is running on a remote GPU.\n\nComfyUI stores the token itself. It is **not** written into this file, so sharing the workflow shares no credentials — whoever opens it signs in as themselves.\n\n**4 · Use it.** Type a prompt in ①; the grid fills as you type, no queueing needed. Click a frame to pin it, then **Queue Prompt**.\n\n## Credits\n\nA search costs **2 credits**, an image or colour search **10**. **Depth, pose and lineart run on your own machine and cost nothing.** $1 = 1,000 credits and they never expire.\n\nBalance and top-ups: [framethrower.ai/settings?tab=billing](https://framethrower.ai/settings?tab=billing)\n\nThe Preview nodes on the right are only there to show you what each socket gives you — replace them with your own ControlNet and sampler nodes."
+        "# FrameThrower Reference — starter workflow\n\nSearch a library of film frames from inside ComfyUI. Pick one and it comes out as a picture, as **depth / pose / lineart** for ControlNet, and as **text**.\n\n**The flow, left to right:** ① type a prompt → ② the node searches, you click a frame → ③ four images out → ④ two text outputs.\n\n## Setting it up — once, about two minutes\n\n**1 · Install the node.** In ComfyUI Manager → Custom Nodes Manager, search **FrameThrower**, hit Install, restart ComfyUI. Or by hand: `git clone https://github.com/framethrower-ai/comfyui-framethrower` into `ComfyUI/custom_nodes/`.\n\n**2 · Make an account** — [framethrower.ai/register](https://framethrower.ai/register). Free, no card, and new accounts start with credits already on them.\n\n**3 · Connect the node.** Until it is connected the node shows a sign-in panel where the grid would be, with two ways in:\n- **Sign in with browser** — opens [framethrower.ai/settings?tab=api](https://framethrower.ai/settings?tab=api), where you create a token and paste it back into the node.\n- **Use a pairing code** — the node shows a code; type it in at [framethrower.ai/link](https://framethrower.ai/link). This is the one to use if ComfyUI is running on a remote GPU.\n\nComfyUI stores the token itself. It is **not** written into this file, so sharing the workflow shares no credentials — whoever opens it signs in as themselves.\n\n**4 · Use it.** Type a prompt in ①; the grid fills as you type, no queueing needed. Click a frame to pin it, then **Queue Prompt**.\n\n## Credits\n\nA search costs **2 credits**, an image or colour search **10**. **Depth, pose and lineart run on your own machine and cost nothing.** $1 = 1,000 credits and they never expire.\n\nBalance and top-ups: [framethrower.ai/settings?tab=billing](https://framethrower.ai/settings?tab=billing)\n\nThe Preview nodes on the right are only there to show you what each socket gives you — replace them with your own ControlNet and sampler nodes.\n\n---\n\nFrames are reduced-resolution stills for reference, under the same terms as the FrameThrower app — see **[framethrower.ai/legal/intended-use](https://framethrower.ai/legal/intended-use)**. The `credit (text)` output is there so the attribution can travel with the picture into whatever you make."
       ]
     },
     {
@@ -489,7 +489,7 @@
       "title": "Note",
       "properties": {},
       "widgets_values": [
-        "## ① Prompt\n\nPlain English — describe the shot.\n*\"mad max car chase\"*, *\"neon rain at night\"*.\n\nThis is an ordinary string node wired into the reference node's **query_in** socket, so anything that outputs STRING can drive the search: a prompt you already wrote, a text file, an LLM node.\n\n**It is live.** The grid follows this wire as you type; nothing needs queueing to search.\n\n**Rough wording is fine.** The spark icon in the node — the enhancer — rewrites a loose prompt into a fuller one before searching, and the node's status line tells you what it actually searched. Turn it off there if you want your exact words.\n\nWould rather type straight into the node? Delete the wire and use its own **query** box."
+        "## ① Prompt\n\nPlain English — describe the shot.\n*\"kung fu dojo\"*, *\"neon rain at night\"*.\n\nThis is an ordinary string node wired into the reference node's **query_in** socket, so anything that outputs STRING can drive the search: a prompt you already wrote, a text file, an LLM node.\n\n**It is live.** The grid follows this wire as you type; nothing needs queueing to search.\n\n**Rough wording is fine.** The spark icon in the node — the enhancer — rewrites a loose prompt into a fuller one before searching, and the node's status line tells you what it actually searched. Turn it off there if you want your exact words.\n\nWould rather type straight into the node? Delete the wire and use its own **query** box."
       ]
     },
     {
@@ -631,9 +631,9 @@
         0,
         -880,
         1260,
-        800
+        880
       ],
-      "color": "#446e6e",
+      "color": "#0c1118",
       "font_size": 24,
       "flags": {}
     },
@@ -646,7 +646,7 @@
         480,
         900
       ],
-      "color": "#3f789e",
+      "color": "#0e4d66",
       "font_size": 24,
       "flags": {}
     },
@@ -659,7 +659,7 @@
         720,
         1450
       ],
-      "color": "#b06634",
+      "color": "#00b3e3",
       "font_size": 24,
       "flags": {}
     },
@@ -672,7 +672,7 @@
         1120,
         1010
       ],
-      "color": "#8A8",
+      "color": "#17708f",
       "font_size": 24,
       "flags": {}
     },
@@ -685,7 +685,7 @@
         1120,
         480
       ],
-      "color": "#b58b2a",
+      "color": "#1e93b8",
       "font_size": 24,
       "flags": {}
     }
