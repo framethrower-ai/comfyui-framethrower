@@ -216,6 +216,9 @@ def _row(r):
         # rebuilding these by hand is how you get a 404 that looks like a bug.
         "src": r.get("thumbUrl") or r.get("imageUrl"),
         "fullSrc": r.get("imageUrl") or r.get("thumbUrl"),
+        # The library's precomputed depth map. null for a frame that has none —
+        # never the colour image, so a caller can trust it as geometry.
+        "depthSrc": r.get("depthUrl"),
         "filmTitle": film.get("title"),
         "director": film.get("director"),
         "year": film.get("year"),
@@ -242,6 +245,7 @@ def _film_row(r, film):
         "id": r.get("id"),
         "src": r.get("thumbUrl") or r.get("imageUrl"),
         "fullSrc": r.get("imageUrl") or r.get("thumbUrl"),
+        "depthSrc": r.get("depthUrl"),
         "filmTitle": film.get("title"),
         "director": ", ".join(d for d in directors if d) or film.get("director"),
         "year": film.get("year"),
@@ -507,7 +511,12 @@ try:
         # Keep the film in the filename so the input folder stays readable, and
         # the frame id so two stills from one film do not collide.
         safe = re.sub(r"[^A-Za-z0-9._-]+", "_", name)[:60].strip("_") or "frame"
-        ext = ".png" if url.lower().endswith(".png") else ".jpg"
+        # Extension follows the URL, because a depth map is .webp and the old
+        # png-or-jpg rule would have written webp bytes into a file called .jpg.
+        # PIL sniffs content so it would still open, but every tool downstream
+        # that trusts the name would be wrong.
+        low = url.lower().split("?")[0]
+        ext = ".png" if low.endswith(".png") else ".webp" if low.endswith(".webp") else ".jpg"
         filename = f"ft_{safe}{ext}"
         path = os.path.join(input_dir, filename)
 

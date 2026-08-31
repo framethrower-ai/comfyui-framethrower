@@ -111,12 +111,15 @@ function installDropHandler() {
         // URLs, so the server fetches the frame to disk first and hands back
         // the name it saved it under.
         const pos = app.canvas.convertEventToCanvasOffset(e);
-        try {
-            const label = [row.filmTitle, row.year].filter(Boolean).join(" ") || "frame";
+
+        // Save one URL into the input folder and point a fresh LoadImage at it.
+        // LoadImage's combo only lists what existed when it was built, so a file
+        // written a moment ago has to be pushed into its options by hand.
+        const dropLoadImage = async (url, title, at) => {
             const res = await api.fetchApi("/framethrower/save", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ url: row.fullSrc || row.src, name: `${label}_${row.id}` }),
+                body: JSON.stringify({ url, name: title }),
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || `Could not save the frame (${res.status})`);
@@ -124,18 +127,41 @@ function installDropHandler() {
             const node = LiteGraph.createNode("LoadImage");
             if (!node) throw new Error("LoadImage is not available");
             app.graph.add(node);
-            node.pos = pos;
+            node.pos = at;
             const w = node.widgets?.find((x) => x.name === "image");
             if (w) {
-                // The combo only offers what it listed at load time, so a file
-                // saved a moment ago has to be added to its options by hand.
                 if (Array.isArray(w.options?.values) && !w.options.values.includes(data.filename)) {
                     w.options.values.push(data.filename);
                 }
                 w.value = data.filename;
                 w.callback?.(data.filename);
             }
-            node.title = label;
+            node.title = title;
+            return node;
+        };
+
+        try {
+            const label = [row.filmTitle, row.year].filter(Boolean).join(" ") || "frame";
+            const frameNode = await dropLoadImage(row.fullSrc || row.src, `${label}_${row.id}`, pos);
+
+            // The depth map rides along. Dragging a frame out is how people
+            // build a graph without wiring our node into it, and depth is the
+            // half they actually condition on — leaving it behind meant
+            // recomputing, by hand, a picture the library already has.
+            //
+            // A second plain LoadImage rather than anything clever: it stays an
+            // ordinary Comfy node with no dependency on this package, same as
+            // the frame. Skipped silently when the frame has no map, and a
+            // failure here never costs you the frame you actually dragged.
+            if (row.depthSrc) {
+                const below = [pos[0], pos[1] + (frameNode?.size?.[1] || 320) + 24];
+                try {
+                    await dropLoadImage(row.depthSrc, `${label}_${row.id}_depth`, below);
+                } catch (depthErr) {
+                    console.warn("[FrameThrower] frame dropped, depth map did not:", depthErr);
+                }
+            }
+
             app.graph.setDirtyCanvas(true, true);
         } catch (err) {
             console.error("[FrameThrower] could not drop frame:", err);
