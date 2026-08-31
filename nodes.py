@@ -17,6 +17,7 @@ processor is a real charge and nobody should discover one on an invoice.
 import hashlib
 import json
 import io
+import re
 
 import numpy as np
 import torch
@@ -99,6 +100,38 @@ def _torch_device():
         if torch.backends.mps.is_available():
             return torch.device("mps")
         return torch.device("cpu")
+
+
+#: `core/<name>.<ext>` → `depth/<name>.<ext>.webp`, the same lossless mapping
+#: the thumbnail and tile sets use. Every frame in the library has one.
+_CORE_RE = re.compile(r"/core/([^/?#]+\.(?:jpg|jpeg|webp|png))$", re.I)
+
+
+def _served_depth(image_url):
+    """The library's precomputed depth map, or None.
+
+    Every frame was run through Depth-Anything once, server-side, and the map
+    sits beside the frame in storage. Fetching 8KB beats recomputing: local
+    depth is 65ms on an M-series GPU but it also loads a model into VRAM that
+    is very likely already holding a video model, and on a CPU-only box it is
+    seconds, not milliseconds.
+
+    Returns None for anything that is not a library frame — an upload, a
+    LoadImage, a frame whose map is missing — and the caller computes locally.
+    Never raises: a graph must not fail because a CDN blinked.
+    """
+    if not image_url:
+        return None
+    m = _CORE_RE.search(image_url)
+    if not m:
+        return None
+    url = image_url[: m.start()] + f"/depth/{m.group(1)}.webp"
+    try:
+        img = Image.open(io.BytesIO(ft_api.fetch_bytes(url, timeout=8)))
+        return ImageOps.exif_transpose(img).convert("L")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[FrameThrower] no served depth map ({exc}) — computing locally")
+        return None
 
 
 def _local_depth(img):
@@ -328,17 +361,27 @@ def _credit(row):
 def _process(img, image_url, want_depth, want_pose, want_lineart, lineart_strength=3.0):
     """The three maps, as tensors. Runs only what something downstream reads.
 
-    All three are local now, so there is no network call to hide behind a
-    thread and no key to check first. `image_url` is kept in the signature
-    because the caller has it and a cache keyed on the frame is the obvious
-    next step if any of these ever gets slow.
+    Depth prefers the map the library already computed for this frame — an
+    8KB fetch instead of a model load — and falls back to computing locally for
+    uploads, for LoadImage, and whenever the fetch fails. Pose and lineart are
+    always local; only depth was precomputed server-side.
     """
     out = {"depth": _BLANK, "pose": _BLANK, "lineart": _BLANK}
     if want_depth:
         try:
-            out["depth"] = _to_tensor(_local_depth(img))
+            # The library's own map first. It was made from this exact frame at
+            # this exact size, so it needs no rescaling — but resize anyway if
+            # the picture in hand has been altered, or the tensor shapes will
+            # disagree downstream in a way that is hard to read.
+            served = _served_depth(image_url)
+            if served is not None:
+                if served.size != img.size:
+                    served = served.resize(img.size, Image.BILINEAR)
+                out["depth"] = _to_tensor(served)
+            else:
+                out["depth"] = _to_tensor(_local_depth(img))
         except Exception as exc:  # noqa: BLE001
-            print(f"[FrameThrower] local depth failed: {exc}")
+            print(f"[FrameThrower] depth failed: {exc}")
     if want_lineart:
         try:
             out["lineart"] = _to_tensor(_local_lineart(img, lineart_strength))
