@@ -601,7 +601,9 @@ class FrameThrowerReference:
                 raise ValueError(f"index {index} is past the {len(results)} results for \"{text}\".")
             row = results[index]
 
-        full = row.get("fullSrc") or row.get("src")
+        # Results carry a 480px preview; the full-resolution file is bought here,
+        # when a frame is actually loaded into a graph (API 2026-11-11, 5 credits).
+        full = row.get("fullSrc") or ft_api.frame_image(row.get("id"), "full") or row.get("src")
         pil = _load_pil(full)
         image = _load_image(full)
         # NOT `prompt` — that name is the hidden PROMPT graph, and rebinding it

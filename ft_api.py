@@ -173,6 +173,19 @@ def _get(path, token=None, base=None, timeout=60):
         raise FrameThrowerError(f"Could not reach {base}: {exc.reason}") from exc
 
 
+def frame_image(frame_id, size="full"):
+    """One frame's file at a paid size — GET /api/v1/frames/{id}/image (API 2026-11-11).
+
+    full = the original (5 credits), large = 1280px (2), depth = the depth map (2).
+    Returns a signed link valid for an hour, or None. Raises FrameThrowerError on
+    a 401/402 like every other call, so "out of credits" reaches the user.
+    """
+    if not frame_id:
+        return None
+    data = _get(f"/api/v1/frames/{urllib.parse.quote(str(frame_id))}/image?size={urllib.parse.quote(size)}")
+    return ((data or {}).get("data") or {}).get("url")
+
+
 # Smart search, on by default, because it is what framethrower.ai does and the
 # node should return the same references as the website for the same words.
 # Frames were embedded from full VLM sentences and people type fragments;
@@ -215,7 +228,10 @@ def _row(r):
         # no URL is assembled here, because IMAGE_BASE already carries /core and
         # rebuilding these by hand is how you get a 404 that looks like a bug.
         "src": r.get("thumbUrl") or r.get("imageUrl"),
-        "fullSrc": r.get("imageUrl") or r.get("thumbUrl"),
+        # Since API 2026-11-11 results carry a 480px preview and imageUrl is null:
+        # the full-resolution file is bought per frame when it is actually used
+        # (frame_image(), 5 credits). None here means "buy it on use".
+        "fullSrc": r.get("imageUrl"),
         # The library's precomputed depth map. null for a frame that has none —
         # never the colour image, so a caller can trust it as geometry.
         "depthSrc": r.get("depthUrl"),
@@ -244,7 +260,7 @@ def _film_row(r, film):
     return {
         "id": r.get("id"),
         "src": r.get("thumbUrl") or r.get("imageUrl"),
-        "fullSrc": r.get("imageUrl") or r.get("thumbUrl"),
+        "fullSrc": r.get("imageUrl"),
         "depthSrc": r.get("depthUrl"),
         "filmTitle": film.get("title"),
         "director": ", ".join(d for d in directors if d) or film.get("director"),
@@ -453,6 +469,19 @@ try:
             return _err(exc)
         except Exception as exc:  # noqa: BLE001 - surface anything to the node UI
             return _web.json_response({"error": f"{type(exc).__name__}: {exc}"}, status=500)
+
+    @_routes.post("/framethrower/image")
+    async def _route_image(request):
+        """The full-resolution file for a frame dragged out of the grid (5 credits)."""
+        try:
+            body = await request.json()
+        except Exception:  # noqa: BLE001
+            body = {}
+        try:
+            url = frame_image(body.get("id"), str(body.get("size") or "full"))
+        except FrameThrowerError as exc:
+            return _err(exc)
+        return _web.json_response({"url": url})
 
     @_routes.post("/framethrower/film")
     async def _route_film(request):

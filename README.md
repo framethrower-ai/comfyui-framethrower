@@ -86,7 +86,7 @@ Frames are reduced-resolution stills shown as reference, under the same terms as
 
 ## Cost
 
-Searches are metered against your FrameThrower credits. The node caches on its inputs (`IS_CHANGED`), so re-queueing an unchanged graph does not spend anything.
+Searches are metered against your FrameThrower credits (2 per search; browsing a whole film is 1 per frame). The grid shows previews; the full-resolution file is bought when a frame is actually loaded into a graph or dragged out (5 credits). Depth maps are computed locally on your machine, at no cost. The node caches on its inputs (`IS_CHANGED`), so re-queueing an unchanged graph does not spend anything.
 
 ## Troubleshooting
 

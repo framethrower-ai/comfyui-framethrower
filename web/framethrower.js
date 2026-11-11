@@ -142,7 +142,21 @@ function installDropHandler() {
 
         try {
             const label = [row.filmTitle, row.year].filter(Boolean).join(" ") || "frame";
-            const frameNode = await dropLoadImage(row.fullSrc || row.src, `${label}_${row.id}`, pos);
+            // The full-resolution file is bought when the frame is dragged out (5 credits) —
+            // results only carry the 480px preview since the API change of 2026-11-11.
+            let fullSrc = row.fullSrc;
+            if (!fullSrc && row.id) {
+                try {
+                    const r = await api.fetchApi("/framethrower/image", {
+                        method: "POST", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ id: row.id, size: "full" }),
+                    });
+                    fullSrc = (await r.json())?.url || null;
+                } catch (imgErr) {
+                    console.warn("[FrameThrower] full-resolution file unavailable, using the preview:", imgErr);
+                }
+            }
+            const frameNode = await dropLoadImage(fullSrc || row.src, `${label}_${row.id}`, pos);
 
             // The depth map rides along. Dragging a frame out is how people
             // build a graph without wiring our node into it, and depth is the
